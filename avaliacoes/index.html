@@ -25,16 +25,26 @@
     <p class="sub">Teologia Bíblica NT<br />Prof. Marcos Rogério</p>
     <form id="entrada">
       <label for="nome">Usuário</label>
-      <input id="nome" type="text" autocomplete="given-name" required />
+      <input id="nome" type="text" autocomplete="username" required />
       <label for="senha">Senha</label>
       <input id="senha" type="password" autocomplete="current-password" required />
       <button type="submit">Abrir avaliação</button>
-      <p class="erro" id="erro">Nome ou senha incorretos.</p>
+      <p class="erro" id="erro">Usuário ou senha incorretos.</p>
     </form>
   </main>
 <script>
-  function normalizar(nome) {
-    return nome.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9-]/g, "");
+  const USUARIOS = {
+    "daniel-campos": "daniel",
+    "hiarison-sousa": "hiarison",
+    "vitor-silva": "vitor",
+    "domingos-aguiar": "domingos",
+    "davi-cruz": "davi",
+    "eliaquim-sousa": "eliaquim",
+    "hugo-batista": "hugo",
+    "matheus-cruz": "matheus"
+  };
+  function normalizar(usuario) {
+    return usuario.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\s_]+/g, "-").replace(/[^a-z0-9-]/g, "");
   }
   async function pbkdf2(senha, salt, iteracoes, algoritmo) {
     const chave = await crypto.subtle.importKey("raw", new TextEncoder().encode(senha), "PBKDF2", false, ["deriveBits"]);
@@ -50,7 +60,8 @@
   }
   document.getElementById("entrada").addEventListener("submit", async function (e) {
     e.preventDefault();
-    const nome = normalizar(document.getElementById("nome").value);
+    const usuario = normalizar(document.getElementById("nome").value);
+    const nome = USUARIOS[usuario];
     const senha = document.getElementById("senha").value;
     const erro = document.getElementById("erro");
     if (!nome || !senha) { erro.style.display = "block"; return; }
