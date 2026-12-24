@@ -61,19 +61,27 @@
   document.getElementById("entrada").addEventListener("submit", async function (e) {
     e.preventDefault();
     const usuario = normalizar(document.getElementById("nome").value);
-    const nome = USUARIOS[usuario];
-    const senha = document.getElementById("senha").value;
+    // aceita primeiro-ultimo (hiarison-sousa) e, por tolerancia, so o primeiro nome
+    const nome = USUARIOS[usuario] || (Object.values(USUARIOS).includes(usuario) ? usuario : null);
+    const senha = document.getElementById("senha").value.trim();
     const erro = document.getElementById("erro");
+    const botao = e.target.querySelector("button");
     if (!nome || !senha) { erro.style.display = "block"; return; }
+    erro.style.display = "none";
+    botao.disabled = true;
+    botao.textContent = "Abrindo…";
     try {
-      const resp = await fetch("../" + nome + "/");
+      // sem cache: senha/salt podem ter sido trocados ha pouco; pagina antiga gera hash que nao abre
+      const resp = await fetch("../" + nome + "/?v=" + Date.now(), { cache: "no-store" });
       if (!resp.ok) throw new Error("nao encontrado");
       const pagina = await resp.text();
       const m = pagina.match(/"staticryptSaltUniqueVariableName"\s*:\s*"([0-9a-f]+)"/);
       if (!m) throw new Error("sem salt");
       const hash = await hashSenha(senha, m[1]);
-      location.href = "../" + nome + "/#staticrypt_pwd=" + hash;
+      location.href = "../" + nome + "/?v=" + Date.now() + "#staticrypt_pwd=" + hash;
     } catch (_) {
+      botao.disabled = false;
+      botao.textContent = "Abrir avaliação";
       erro.style.display = "block";
     }
   });
